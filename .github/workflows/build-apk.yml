@@ -19,8 +19,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "sdk.dir=$SDK_DIR" > local.properties
+          yes | "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Setup Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
