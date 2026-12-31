@@ -185,8 +185,9 @@ class AudioPlayerService : Service() {
 
         if (!TtsManager.isLoaded()) {
             val activeId = repo.getActiveVoiceId()
-            val voice = repo.getVoiceModels().firstOrNull { it.id == activeId }
-                ?: repo.getVoiceModels().firstOrNull()
+            val bundled = com.bookvoice.app.tts.VoiceImporter.scanBundledAssetVoice(this)
+            val allVoices = if (bundled != null) listOf(bundled) + repo.getVoiceModels() else repo.getVoiceModels()
+            val voice = allVoices.firstOrNull { it.id == activeId } ?: allVoices.firstOrNull()
             if (voice == null) {
                 PlaybackController.update {
                     it.copy(errorMessage = "Chưa có giọng đọc offline. Hãy vào tab Giọng đọc để nạp file .onnx!")
